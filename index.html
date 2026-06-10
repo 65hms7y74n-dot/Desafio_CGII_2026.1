@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desafio CG2 - Atraso do neurodesenvolvimento e alterações de crescimento</title>
+  
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  
+  <div id="toast-container"></div>
+
+  <div id="password-container">
+    <div class="login-box">
+      <h1>🧬 Desafio CG2</h1>
+      <p class="subtitle">Simulação de Diagnóstico Genético</p>
+      <input type="password" id="password-input" placeholder="Senha de acesso">
+      <button id="password-button">Acessar Sistema</button>
+      <p id="login-error" style="display:none; color: #ff6b6b; margin-top: 10px;">Senha incorreta.</p>
+    </div>
+  </div>
+
+  <div id="game-container">
+    
+    <header class="header-fixed">
+      <div class="header-info">
+        <h2 id="case-title">Caso Clínico</h2>
+        <span id="patient-id" class="patient-id"></span>
+      </div>
+      
+      <div class="actions-container">
+        <button class="action-btn finish" onclick="openDiagnosisModal()">✅ Concluir Caso</button>
+      </div>
+
+      <div id="wallet-display" class="wallet-card">
+        <span class="wallet-label">Orçamento Disponível</span>
+        <span id="total-money">R$ ---</span>
+      </div>
+    </header>
+
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('caso')">📖 Histórico</button>
+      <button class="tab-btn" onclick="switchTab('exames')">💉 Solicitar Exames</button>
+      <button class="tab-btn" onclick="switchTab('resultados')" id="tab-btn-resultados">
+        📂 Resultados
+        <span id="notification-badge" class="badge-dot"></span>
+      </button>
+    </nav>
+
+    <div id="tab-caso" class="tab-content active">
+      <div class="card">
+        <h3>Histórico do Paciente</h3>
+        <p id="case-intro" class="case-text" style="font-size: 1.1em; color: #1e3a8a; margin-bottom: 20px;"></p>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        <h4 style="color: #475569; margin-bottom: 10px;">📋 Relatório de Encaminhamento Médico</h4>
+        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem;">
+            <ul id="medical-report" style="list-style: none; padding: 0; margin: 0; color: #334155;"></ul>
+        </div>
+        <p id="case-history" class="case-text"></p>
+        <p class="case-text"><strong>Antecedentes pessoais e familiares:</strong></p>
+        <ul id="background-list" style="color: #334155; line-height: 1.6; margin-bottom: 20px;"></ul>
+        <div id="referral-box" class="alert-box"></div>
+      </div>
+      <div class="card">
+        <h3>Heredograma</h3>
+        <div class="heredogram-container">
+          <img id="heredogram-img" src="heredograma.png" alt="Heredograma da Família" class="heredogram-img" onerror="this.style.display='none'; document.getElementById('hero-error').style.display='block'">
+          <p id="hero-error" style="display:none; color:red; text-align:center;">(Imagem do heredograma não encontrada na pasta)</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-exames" class="tab-content">
+      <div class="section-title">
+        <h3>Catálogo de Exames</h3>
+        <p>Selecione uma categoria à esquerda para ver os exames disponíveis.</p>
+      </div>
+      
+      <div class="exams-layout">
+        <div id="categories-list" class="categories-sidebar"></div>
+        <div class="exams-area">
+            <h4 id="selected-category-title" style="margin-top:0; color:var(--primary);">Selecione um tipo de exame</h4>
+            <div id="exams-grid" class="exams-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-resultados" class="tab-content">
+        <div class="section-title">
+            <h3>📂 Resultados Laboratoriais</h3>
+            <p>Os laudos dos exames solicitados aparecerão aqui após o processamento.</p>
+        </div>
+        <div id="results">
+            <div class="empty-state">
+              <p style="text-align:center; color:#94a3b8; font-style:italic; padding: 40px;">
+                Nenhum exame solicitado ainda.<br>Vá para a aba "Solicitar Exames".
+              </p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+      <p id="timestamp"></p>
+      <p class="credits">Criado por: Profa. Dra. Karina Griesi, Carolina Souza Sanchez e Felipe Louza Rassi</p>
+    </footer>
+  </div>
+
+  <div id="diagnosis-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h3>📋 Conclusão do Caso</h3>
+      <p>Com base nos exames, qual é a sua hipótese diagnóstica e a conduta sugerida?</p>
+      <textarea id="diagnosis-text" placeholder="Escreva seu diagnóstico aqui..."></textarea>
+      <div class="modal-actions">
+        <button class="cancel-btn" onclick="closeDiagnosisModal()">Cancelar</button>
+        <button class="confirm-btn" onclick="submitDiagnosis()">Enviar Relatório</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gene-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 400px;">
+      <h3>🧬 Requisição de Sequenciamento</h3>
+      <p>Este exame requer a especificação do gene alvo. O laboratório processará apenas o gene informado.</p>
+      <input type="text" id="gene-modal-input" class="gene-input" placeholder="Ex: MEG3" style="width: 100%; margin: 15px 0;">
+      <div class="modal-actions">
+        <button class="cancel-btn" onclick="closeGeneModal()">Cancelar</button>
+        <button class="confirm-btn" onclick="confirmGeneRequest()">Confirmar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
